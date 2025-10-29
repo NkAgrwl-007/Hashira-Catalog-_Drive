@@ -1,16 +1,17 @@
-// ---------- TEST CASES ----------
+// ---------- TEST CASES (Same as provided) ----------
 const testCases = [
-
+  // 🧩 Test Case 1
   {
-    "keys": { "n": 4, "k": 3 },
+    "keys": { "n": 4, "k": 3 }, // n=4, k=3, m=2
     "1": { "base": "10", "value": "4" },
     "2": { "base": "2",  "value": "111" },
     "3": { "base": "10", "value": "12" },
-    "4": { "base": "4",  "value": "213" }
+    "6": { "base": "4",  "value": "213" } 
   },
 
+  // 🧩 Test Case 2
   {
-    "keys": { "n": 10, "k": 7 },
+    "keys": { "n": 10, "k": 7 }, // n=10, k=7, m=6
     "1": { "base": "6",  "value": "13444211440455345511" },
     "2": { "base": "15", "value": "aed7015a346d635" },
     "3": { "base": "15", "value": "6aeeb69631c227c" },
@@ -25,6 +26,7 @@ const testCases = [
 ];
 
 // ---------- FUNCTION DEFINITIONS ----------
+
 function decodeRoots(jsonData) {
   const roots = [];
   const n = jsonData.keys.n;
@@ -32,28 +34,34 @@ function decodeRoots(jsonData) {
     if (jsonData[i]) {
       const base = parseInt(jsonData[i].base);
       const val = jsonData[i].value;
-      const num = BigInt(parseInt(val, base));
+      const num = BigInt(parseInt(val, base)); 
       roots.push(num);
     }
   }
   return roots;
 }
 
-function findConstantTerm(roots) {
+function findConstantTermUsingK(roots, k) {
+  
   let product = 1n;
   for (const r of roots) {
     product *= r;
   }
-  // (-1)^n * product
-  const n = roots.length;
-  return (n % 2 === 0 ? 1n : -1n) * product;
+  return (k % 2 === 0 ? 1n : -1n) * product;
 }
 
 // ---------- MAIN EXECUTION ----------
 testCases.forEach((test, index) => {
+  console.log(`\nTest Case ${index + 1} ---`);
+  
   const roots = decodeRoots(test);
-  console.log(`Test Case ${index + 1}`);
-  const constant = findConstantTerm(roots);
-  console.log("Constant Term:", constant.toString());
+  const { n, k } = test.keys;
+  const m = k - 1; 
 
+  const usedRoots = roots.slice(0, k);
+  
+  console.log(`Configuration: n=${n} (total roots), k=${k} (roots used)`);
+  const constant = findConstantTermUsingK(usedRoots, k);
+  
+  console.log("Constant Term:", constant.toString());
 });
